@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Portal Académico</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background: #f4f6f9; color: #212529; }
+        .navbar {
+            background: #0d6efd; color: #fff; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .navbar-brand { font-weight: 700; font-size: 18px; }
+        .nav-right { display: flex; align-items: center; gap: 10px; font-size: 14px; flex-wrap: wrap; }
+        .btn-logout {
+            color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.7);
+            padding: 6px 12px; border-radius: 6px; font-size: 13px; background: transparent; cursor: pointer;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.15); }
+        .container { max-width: 1140px; margin: 24px auto; padding: 0 20px; }
+        .alert-success {
+            background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc;
+            padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px;
+        }
+        .card {
+            background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 24px; overflow: hidden;
+        }
+        .card-header {
+            padding: 14px 20px; font-weight: 700; border-bottom: 1px solid #eee;
+            background: #fff; color: #0d6efd; font-size: 15px;
+        }
+        .card-body { padding: 18px 20px; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 14px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: #f8f9fa; color: #495057; font-weight: 600; }
+        tr:hover { background: #fcfcfd; }
+        .badge {
+            background: #198754; color: #fff; padding: 3px 9px; border-radius: 12px;
+            font-size: 12px; font-weight: 600;
+        }
+        .empty { text-align: center; color: #6c757d; padding: 20px; }
+        @media print {
+            .btn-logout { display: none; }
+            body { background: #fff; }
+            .card { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="navbar-brand">Universidad Gran Asunción (UNIGRAN) | Portal del Estudiante</span>
+        <div class="nav-right">
+            <span>{{ estudiante.usuario.first_name }} {{ estudiante.usuario.last_name }} (CI: {{ estudiante.usuario.cedula }})</span>
+            <button onclick="window.print()" class="btn-logout">Imprimir Comprobante</button>
+            <a href="{% url 'cambiar_password' %}" class="btn-logout">Cambiar Clave</a>
+            <a href="{% url 'logout_estudiante' %}" class="btn-logout">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-success">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">Mis Datos Académicos</div>
+            <div class="card-body info-grid">
+                <div><strong>Carrera:</strong> {{ estudiante.carrera.nombre_carrera|default:"Sin asignar" }}</div>
+                <div><strong>Correo:</strong> {{ estudiante.usuario.email|default:"No registrado" }}</div>
+                <div><strong>Teléfono:</strong> {{ estudiante.telefono|default:"No registrado" }}</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">Materias Matriculadas</div>
+                <table>
+                    <thead><tr><th>Asignatura</th><th>Semestre</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        {% for m in matriculas %}
+                        <tr>
+                            <td>{{ m.materia.nombre_materia }}</td>
+                            <td>{{ m.materia.semestre }}°</td>
+                            <td><span class="badge">{{ m.get_estado_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="empty">Sin materias inscritas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Horarios de Cursada</div>
+                <table>
+                    <thead><tr><th>Materia</th><th>Día</th><th>Horario</th><th>Aula</th></tr></thead>
+                    <tbody>
+                        {% for h in horarios %}
+                        <tr>
+                            <td>{{ h.materia.nombre_materia }}</td>
+                            <td>{{ h.get_dia_semana_display }}</td>
+                            <td>{{ h.hora_inicio|time:"H:i" }} - {{ h.hora_fin|time:"H:i" }}</td>
+                            <td>{{ h.aula }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="empty">No hay horarios cargados aún.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Calendario de Exámenes</div>
+                <table>
+                    <thead><tr><th>Materia</th><th>Tipo</th><th>Fecha y Hora</th><th>Aula</th></tr></thead>
+                    <tbody>
+                        {% for ex in examenes %}
+                        <tr>
+                            <td>{{ ex.materia.nombre_materia }}</td>
+                            <td>{{ ex.get_tipo_display }}</td>
+                            <td>{{ ex.fecha_examen }} ({{ ex.hora_inicio|time:"H:i" }})</td>
+                            <td>{{ ex.aula }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="empty">Sin fechas de examen programadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Mis Calificaciones</div>
+                <table>
+                    <thead><tr><th>Materia</th><th>Evaluación</th><th>Nota</th></tr></thead>
+                    <tbody>
+                        {% for c in calificaciones %}
+                        <tr>
+                            <td>{{ c.matricula.materia.nombre_materia }}</td>
+                            <td>{{ c.examen.get_tipo_display }}</td>
+                            <td><strong>{{ c.nota }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="empty">Aún no tienes notas registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

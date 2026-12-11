@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal del Estudiante - Acceso</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            margin: 0; background: linear-gradient(135deg, #0d6efd 0%, #084298 100%);
+            display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
+        }
+        .card {
+            background: #fff; width: 100%; max-width: 400px; padding: 35px 30px;
+            border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+        h2 { margin: 0 0 6px; text-align: center; color: #0d6efd; font-size: 24px; }
+        .subtitle { text-align: center; color: #6c757d; font-size: 14px; margin-bottom: 24px; }
+        .alert-error { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+        .alert-success { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 14px; color: #333; margin-bottom: 6px; }
+        input {
+            width: 100%; padding: 11px 12px; border: 1px solid #ced4da; border-radius: 8px;
+            font-size: 15px; margin-bottom: 16px; outline: none;
+        }
+        input:focus { border-color: #0d6efd; }
+        button {
+            width: 100%; padding: 12px; background: #0d6efd; color: #fff; border: none;
+            border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        button:hover { background: #0b5ed7; }
+        .links { text-align: center; margin-top: 16px; font-size: 13px; }
+        .links a { color: #0d6efd; text-decoration: none; font-weight: 600; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>UNIGRAN | Portal Estudiantil</h2>
+        <p class="subtitle">Ingresa con tu número de cédula</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <label>Cédula de Identidad</label>
+            <input type="text" name="cedula" placeholder="Ej: 4567890" required autofocus>
+
+            <label>Contraseña</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+
+            <button type="submit">Ingresar al Portal</button>
+        </form>
+
+        <div class="links">
+            <a href="{% url 'recuperar_password' %}">¿Olvidaste tu contraseña? Restablecer aquí</a>
+        </div>
+    </div>
+</body>
+</html>

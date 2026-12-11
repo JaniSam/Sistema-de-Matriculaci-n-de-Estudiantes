@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambiar Contraseña</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background: #f4f6f9; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .card { background: #fff; width: 100%; max-width: 400px; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h3 { margin: 0 0 16px; color: #0d6efd; }
+        .alert { background: #f8d7da; color: #842029; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+        label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 8px; margin-bottom: 14px; }
+        button { width: 100%; padding: 11px; background: #0d6efd; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .back { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: #6c757d; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>Actualizar mi Contraseña</h3>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <label>Contraseña Actual</label>
+            <input type="password" name="password_actual" required>
+            <label>Nueva Contraseña</label>
+            <input type="password" name="nueva_password" required>
+            <label>Confirmar Nueva Contraseña</label>
+            <input type="password" name="confirmar_password" required>
+            <button type="submit">Guardar Nueva Contraseña</button>
+        </form>
+        <a href="{% url 'dashboard_estudiante' %}" class="back">Cancelar y volver a mi portal</a>
+    </div>
+</body>
+</html>
